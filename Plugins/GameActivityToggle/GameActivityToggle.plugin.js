@@ -63,6 +63,7 @@ module.exports = (_ => {
 	} : (([Plugin, BDFDB]) => {
 		var _this;
 		var toggleButton, toggleItem;
+		const controlsClass = "bd-game-activity-controls";
 		
 		const ActivityToggleComponent = class ActivityToggle extends BdApi.React.Component {
 			componentDidMount() {
@@ -186,8 +187,40 @@ module.exports = (_ => {
 				};
 				
 				this.css = `
-					${BDFDB.dotCNS._gameactivitytoggleadded + BDFDB.dotCN._gameactivitytogglebutton} {
-						margin-right: 4px;
+					${BDFDB.dotCN._gameactivitytoggleadded}, ${BDFDB.dotCN.accountinfo}:has(.${controlsClass}) {
+						display: flex;
+						flex-wrap: wrap;
+						align-items: center;
+						column-gap: 4px;
+						row-gap: 2px;
+						block-size: auto;
+						min-block-size: 52px;
+					}
+					${BDFDB.dotCN._gameactivitytoggleadded} > :has([class*="avatar" i]),
+					${BDFDB.dotCN.accountinfo}:has(.${controlsClass}) > :has([class*="avatar" i]) {
+						flex-grow: 9999;
+						min-inline-size: 42px;
+					}
+					.${controlsClass}, .${controlsClass} > ${BDFDB.dotCN.accountinfobuttons || ":not(*)"} {
+						display: flex;
+						flex-wrap: nowrap;
+						align-items: center;
+						column-gap: 0;
+						min-inline-size: 0;
+					}
+					.${controlsClass} {
+						flex: 1 0 max-content;
+						justify-content: space-between;
+						max-inline-size: 100%;
+						margin-inline: 0;
+						overflow-x: auto;
+						scrollbar-width: thin;
+					}
+					.${controlsClass} > ${BDFDB.dotCN.accountinfobuttons || ":not(*)"} {
+						display: contents;
+					}
+					.${controlsClass} ${BDFDB.dotCN._gameactivitytogglebutton} {
+						flex: none;
 					}
 				`;
 			}
@@ -297,15 +330,17 @@ module.exports = (_ => {
 					if (buttons?.props && typeof buttons.props.children != "function") {
 						const children = [buttons.props.children].flat().filter(child => child != null);
 						if (children.some(child => child?.type === ActivityToggleComponent)) return;
+						buttons.props.className = BDFDB.DOMUtils.formatClassName(buttons.props.className, controlsClass);
 						buttons.props.children = [BDFDB.ReactUtils.createElement(ActivityToggleComponent, {key: "game-activity-toggle"}), ...children];
 					}
 					else {
 						const [children, index] = BDFDB.ReactUtils.findParent(returnvalue, {name: "AccountButtons"});
 						if (index < 0 || children.some(child => child?.key === "game-activity-toggle")) return;
-						children.splice(index, 0, BDFDB.ReactUtils.createElement("div", {
+						const nativeButtons = children[index];
+						children.splice(index, 1, BDFDB.ReactUtils.createElement("div", {
 							key: "game-activity-toggle",
-							className: BDFDB.disCN.accountinfobuttons,
-							children: BDFDB.ReactUtils.createElement(ActivityToggleComponent, {})
+							className: controlsClass,
+							children: [BDFDB.ReactUtils.createElement(ActivityToggleComponent, {key: "game-activity"}), nativeButtons]
 						}));
 					}
 					if (accountinfo) accountinfo.props.className = BDFDB.DOMUtils.formatClassName(accountinfo.props.className, BDFDB.disCN._gameactivitytoggleadded);
