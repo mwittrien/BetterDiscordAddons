@@ -228,9 +228,10 @@ module.exports = (_ => {
 			onStart () {
 				sounds = [BDFDB.LibraryModules.SoundParser && BDFDB.LibraryModules.SoundParser.keys()].flat(10).filter(n => n).map(s => s.replace("./", "").split(".")[0]).sort();
 				
-				let cachedState = BDFDB.DataUtils.load(this, "cachedState");
+				let cachedState = BDFDB.DataUtils.load(this, "cachedState") || {};
 				let state = BDFDB.DiscordUtils.getSetting("status", "showCurrentGame");
-				if (!cachedState.date || (new Date() - cachedState.date) > 1000*60*60*24*3) {
+				const age = Date.now() - new Date(cachedState.date).getTime();
+				if (!Number.isFinite(age) || age < 0 || age > 1000*60*60*24*3 || typeof cachedState.value !== "boolean") {
 					cachedState.value = state;
 					cachedState.date = new Date();
 					BDFDB.DataUtils.save(cachedState, this, "cachedState");

@@ -29,24 +29,7 @@ module.exports = (_ => {
 		changeLog: {}
 	};
 			
-	const getSettingsPanel = function (plugin) {
-		BDFDB.DOMUtils.appendLocalStyle(`${plugin.name} SettingsHider`, `.bd-addon-modal {display: none !important}`);
-		BDFDB.ModalUtils.open(plugin, {
-			size: "LARGE",
-			header: `${plugin.name} ${BDFDB.LanguageUtils.LanguageStrings.SETTINGS}`,
-			subHeader: "",
-			children: plugin.getSettingsPanelComponents()
-		});
-		let modalObserver = new MutationObserver(changes => {
-			let button = document.querySelector(".bd-addon-modal .bd-button");
-			if (button) {
-				button.click();
-				modalObserver.disconnect();
-				BDFDB.TimeUtils.timeout(_ => BDFDB.DOMUtils.removeLocalStyle(`${plugin.name} SettingsHider`), 2000);
-			}
-		});
-		modalObserver.observe(document.querySelector("#app-mount"), {childList: true, subtree: true});
-	};
+
 	
 	return class BDFDB_Frame {
 		constructor (meta) {for (let key in meta) {
@@ -132,7 +115,7 @@ module.exports = (_ => {
 						this.labels = {};
 						if (this.getSettingsPanel && !this.getSettingsPanelComponents) {
 							this.getSettingsPanelComponents = this.getSettingsPanel;
-							this.getSettingsPanel = _ => getSettingsPanel(this);
+							this.getSettingsPanel = (...args) => this.getSettingsPanelComponents(...args);
 						}
 						if (window.BDFDB_Global.loading) {
 							if (!PluginStores.delayed.loads.includes(this)) PluginStores.delayed.loads.push(this);
@@ -8875,7 +8858,7 @@ module.exports = (_ => {
 		}
 		
 		getSettingsPanel () {
-			getSettingsPanel(this);
+			return this.getSettingsPanelComponents();
 		}
 		
 		getSettingsPanelComponents (collapseStates = {}) {
