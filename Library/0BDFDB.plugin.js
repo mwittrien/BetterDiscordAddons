@@ -389,13 +389,8 @@ module.exports = (_ => {
 				let newObj = {};
 				if (sort === undefined || !sort) for (let key of Object.keys(obj).sort()) newObj[key] = obj[key];
 				else {
-					let values = [];
-					for (let key in obj) values.push(obj[key]);
-					values = BDFDB.ArrayUtils.keySort(values, sort, except);
-					for (let value of values) for (let key in obj) if (BDFDB.equals(value, obj[key])) {
-						newObj[key] = value;
-						break;
-					}
+					const entries = Object.keys(obj).map(key => ({key, value: obj[key]?.[sort]}));
+					for (const entry of BDFDB.ArrayUtils.keySort(entries, "value", except)) newObj[entry.key] = obj[entry.key];
 				}
 				return newObj;
 			};
@@ -478,9 +473,12 @@ module.exports = (_ => {
 			};
 			BDFDB.ArrayUtils.remove = function (array, value, all = false) {
 				if (!BDFDB.ArrayUtils.is(array)) return [];
-				if (!array.includes(value)) return array;
-				if (!all) array.splice(array.indexOf(value), 1);
-				else while (array.indexOf(value) > -1) array.splice(array.indexOf(value), 1);
+				for (let i = 0; i < array.length; i++) {
+					if (array[i] !== value && !(Number.isNaN(array[i]) && Number.isNaN(value))) continue;
+					array.splice(i, 1);
+					if (!all) break;
+					i--;
+				}
 				return array;
 			};
 			BDFDB.ArrayUtils.removeCopies = function (array) {
@@ -489,6 +487,7 @@ module.exports = (_ => {
 			};
 			BDFDB.ArrayUtils.getAllIndexes = function (array, value) {
 				if (!BDFDB.ArrayUtils.is(array) && typeof array != "string") return [];
+				if (typeof array == "string" && value === "") return [];
 				var indexes = [], index = -1;
 				while ((index = array.indexOf(value, index + 1)) !== -1) indexes.push(index);
 				return indexes;
@@ -1016,23 +1015,47 @@ module.exports = (_ => {
 				}
 			}, window.BDFDB_Global);
 			
-			Internal.writeConfig = function (plugin, path, config) {
-				let allData = {};
-				try {allData = JSON.parse(fs.readFileSync(path));}
-				catch (err) {allData = {};}
-				try {fs.writeFileSync(path, JSON.stringify(Object.assign({}, allData, {[Internal.shouldSyncConfig(plugin) ? "all" : BDFDB.UserUtils.me.id]: config}), null, "	"));}
-				catch (err) {}
+			Internal.readConfigProfiles = function (file, profile) {
+				let data;
+				try {data = JSON.parse(fs.readFileSync(file, "utf8"));}
+				catch (err) {
+					if (err.code === "ENOENT") return {};
+					throw err;
+				}
+				if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid config file");
+				return Object.keys(data).some(key => key !== "all" && !/^\d+$/.test(key)) ? {[profile]: data} : data;
 			};
-			Internal.readConfig = function (plugin, path) {
-				let sync = Internal.shouldSyncConfig(plugin);
+			Internal.writeConfig = function (plugin, file, config) {
+				const profile = Internal.shouldSyncConfig(plugin) ? "all" : BDFDB.UserUtils.me.id;
+				if (!profile) return false;
 				try {
-					let config = JSON.parse(fs.readFileSync(path));
-					if (config && Object.keys(config).some(n => !(n == "all" || parseInt(n)))) {
-						config = {[Internal.shouldSyncConfig(plugin) ? "all" : BDFDB.UserUtils.me.id]: config};
-						try {fs.writeFileSync(path, JSON.stringify(config, null, "	"));}
-						catch (err) {}
+					const profiles = Internal.readConfigProfiles(file, profile);
+					if (BDFDB.ObjectUtils.isEmpty(config)) delete profiles[profile];
+					else profiles[profile] = config;
+					if (!Object.keys(profiles).length) {
+						if (fs.existsSync(file)) fs.unlinkSync(file);
 					}
-					return config && config[sync ? "all" : BDFDB.UserUtils.me.id] || {};
+					else {
+						const temporary = file + "." + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + ".tmp";
+						let created = false;
+						try {
+							fs.writeFileSync(temporary, JSON.stringify(profiles, null, "\t"), {flag: "wx", mode: 0o600});
+							created = true;
+							fs.renameSync(temporary, file);
+						}
+						finally {if (created && fs.existsSync(temporary)) fs.unlinkSync(temporary);}
+					}
+					return true;
+				}
+				catch (err) {
+					BDFDB.LogUtils.error("Could not save plugin settings (" + (err.code || err.name) + ")", plugin);
+					return false;
+				}
+			};
+			Internal.readConfig = function (plugin, file) {
+				try {
+					const profile = Internal.shouldSyncConfig(plugin) ? "all" : BDFDB.UserUtils.me.id;
+					return profile ? Internal.readConfigProfiles(file, profile)[profile] || {} : {};
 				}
 				catch (err) {return {};}
 			};
@@ -1040,6 +1063,13 @@ module.exports = (_ => {
 				return plugin.neverSyncData !== undefined ? !plugin.neverSyncData : (plugin.forceSyncData || Internal.settings.general.shareData);
 			};
 			
+			const cachedProfiles = new Map();
+			Internal.getConfig = function (plugin, pluginName, file) {
+				const profile = Internal.shouldSyncConfig(plugin) ? "all" : BDFDB.UserUtils.me.id;
+				if (!profile || cachedProfiles.get(pluginName) !== profile) delete Cache.data[pluginName];
+				cachedProfiles.set(pluginName, profile);
+				return Cache.data[pluginName] !== undefined ? Cache.data[pluginName] : Internal.readConfig(plugin, file);
+			};
 			BDFDB.DataUtils = {};
 			BDFDB.DataUtils.save = function (data, plugin, key, id) {
 				plugin = plugin == BDFDB && Internal || plugin;
@@ -1047,7 +1077,7 @@ module.exports = (_ => {
 				let fileName = pluginName == "BDFDB" ? "0BDFDB" : pluginName;
 				let configPath = path.join(BDFDB.BDUtils.getPluginsFolder(), fileName + ".config.json");
 				
-				let config = Cache.data[pluginName] !== undefined ? Cache.data[pluginName] : (Internal.readConfig(plugin, configPath) || {});
+				let config = Internal.getConfig(plugin, pluginName, configPath);
 				
 				if (key === undefined) config = BDFDB.ObjectUtils.is(data) ? BDFDB.ObjectUtils.sort(data) : data;
 				else {
@@ -1062,12 +1092,12 @@ module.exports = (_ => {
 				if (key !== undefined && configIsObject && BDFDB.ObjectUtils.is(config[key]) && BDFDB.ObjectUtils.isEmpty(config[key])) delete config[key];
 				if (BDFDB.ObjectUtils.isEmpty(config)) {
 					delete Cache.data[pluginName];
-					if (fs.existsSync(configPath)) fs.unlinkSync(configPath);
+					Internal.writeConfig(plugin, configPath, config);
 				}
 				else {
 					if (configIsObject) config = BDFDB.ObjectUtils.sort(config);
-					Cache.data[pluginName] = configIsObject ? BDFDB.ObjectUtils.deepAssign({}, config) : config;
-					Internal.writeConfig(plugin, configPath, config);
+					if (Internal.writeConfig(plugin, configPath, config)) Cache.data[pluginName] = configIsObject ? BDFDB.ObjectUtils.deepAssign({}, config) : config;
+					else delete Cache.data[pluginName];
 				}
 			};
 
@@ -1077,7 +1107,7 @@ module.exports = (_ => {
 				let fileName = pluginName == "BDFDB" ? "0BDFDB" : pluginName;
 				let configPath = path.join(BDFDB.BDUtils.getPluginsFolder(), fileName + ".config.json");
 				
-				let config = Cache.data[pluginName] !== undefined ? Cache.data[pluginName] : (Internal.readConfig(plugin, configPath) || {});
+				let config = Internal.getConfig(plugin, pluginName, configPath);
 				let configIsObject = BDFDB.ObjectUtils.is(config);
 				Cache.data[pluginName] = configIsObject ? BDFDB.ObjectUtils.deepAssign({}, config) : config;
 				
@@ -1094,7 +1124,7 @@ module.exports = (_ => {
 				let fileName = pluginName == "BDFDB" ? "0BDFDB" : pluginName;
 				let configPath = path.join(BDFDB.BDUtils.getPluginsFolder(), fileName + ".config.json");
 				
-				let config = Cache.data[pluginName] !== undefined ? Cache.data[pluginName] : (Internal.readConfig(plugin, configPath) || {});
+				let config = Internal.getConfig(plugin, pluginName, configPath);
 				let configIsObject = BDFDB.ObjectUtils.is(config);
 				
 				if (key === undefined || !configIsObject) config = {};
@@ -1106,12 +1136,12 @@ module.exports = (_ => {
 				if (BDFDB.ObjectUtils.is(config[key]) && BDFDB.ObjectUtils.isEmpty(config[key])) delete config[key];
 				if (BDFDB.ObjectUtils.isEmpty(config)) {
 					delete Cache.data[pluginName];
-					if (fs.existsSync(configPath)) fs.unlinkSync(configPath);
+					Internal.writeConfig(plugin, configPath, config);
 				}
 				else {
 					if (configIsObject) config = BDFDB.ObjectUtils.sort(config);
-					Cache.data[pluginName] = configIsObject ? BDFDB.ObjectUtils.deepAssign({}, config) : config;
-					Internal.writeConfig(plugin, configPath, config);
+					if (Internal.writeConfig(plugin, configPath, config)) Cache.data[pluginName] = configIsObject ? BDFDB.ObjectUtils.deepAssign({}, config) : config;
+					else delete Cache.data[pluginName];
 				}
 			};
 			BDFDB.DataUtils.get = function (plugin, key, id) {
@@ -4397,7 +4427,7 @@ module.exports = (_ => {
 				};
 				BDFDB.StringUtils.charIsUpperCase = function (string) {
 					if (typeof string != "string") return false;
-					else string[0].toUpperCase() === string[0] && string[0].toLowerCase() !== string[0];
+					else return string.length > 0 && string[0].toUpperCase() === string[0] && string[0].toLowerCase() !== string[0];
 				};
 				BDFDB.StringUtils.getAcronym = function (string) {
 					if (typeof string != "string") return "";
@@ -4486,7 +4516,7 @@ module.exports = (_ => {
 				BDFDB.NumberUtils = {};
 				BDFDB.NumberUtils.formatBytes = function (bytes, sigDigits) {
 					bytes = parseInt(bytes);
-					if (isNaN(bytes) || bytes < 0) return "0 Bytes";
+					if (isNaN(bytes) || bytes <= 0) return "0 Bytes";
 					if (bytes == 1) return "1 Byte";
 					let size = Math.floor(Math.log(bytes) / Math.log(1024));
 					return parseFloat((bytes / Math.pow(1024, size)).toFixed(sigDigits < 1 ? 0 : sigDigits > 20 ? 20 : sigDigits || 2)) + " " + ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"][size];
@@ -4511,20 +4541,9 @@ module.exports = (_ => {
 					oldV = oldV.toString().replace(/["'`]/g, "").split(/,|\./g).map(n => parseInt(n)).filter(n => (n || n == 0) && !isNaN(n));
 					let length = Math.max(newV.length, oldV.length);
 					if (!length) return true;
-					if (newV.length > oldV.length) {
-						let tempArray = new Array(newV.length - oldV.length);
-						for (let i = 0; i < tempArray.length; i++) tempArray[i] = 0;
-						oldV = tempArray.concat(oldV);
-					}
-					else if (newV.length < oldV.length) {
-						let tempArray = new Array(oldV.length - newV.length);
-						for (let i = 0; i < tempArray.length; i++) tempArray[i] = 0;
-						newV = tempArray.concat(newV);
-					}
-					for (let i = 0; i < length; i++) for (let iOutdated = false, j = 0; j <= i; j++) {
-						if (j == i && newV[j] < oldV[j]) return false;
-						if (j < i) iOutdated = newV[j] == oldV[j];
-						if ((j == 0 || iOutdated) && j == i && newV[j] > oldV[j]) return true;
+					for (let i = 0; i < length; i++) {
+						const next = newV[i] || 0, previous = oldV[i] || 0;
+						if (next !== previous) return next > previous;
 					}
 					return false;
 				};
