@@ -698,30 +698,40 @@ module.exports = (_ => {
 				}));
 			}
 			
+			parseImageUrl (value) {
+				if (typeof value !== "string" || !value.trim()) return null;
+				const raw = value.trim().replace(/^url\((.*)\)$/i, "$1").trim().replace(/^(['"])(.*)\1$/, "$2");
+				if (!raw || (!/^[a-z][a-z\d+.-]*:/i.test(raw) && !raw.startsWith("/"))) return null;
+				const parsed = URL.parse(raw, document.baseURI);
+				return parsed && ["https:", "http:", "data:"].includes(parsed.protocol) ? parsed : null;
+			}
+
 			filterUrls (...urls) {
 				let addedUrls = [];
 				return urls.filter(n => this.isValid(n && n.file || n)).map(n => {
-					let srcUrl = (n.file || n).replace(/^url\(|\)$|"|'/g, "");
-					let originalUrl = (n.original || n.file || n).replace(/^url\(|\)$|"|'/g, "");
+					let srcUrl = this.parseImageUrl(n.file || n).href;
+					let originalUrl = this.parseImageUrl(n.original)?.href || srcUrl;
 					let fileUrl = srcUrl;
 					if (fileUrl.indexOf("https://images-ext-1.discordapp.net/external/") > -1 || fileUrl.indexOf("https://images-ext-2.discordapp.net/external/") > -1) {
 						if (fileUrl.split("/https/").length > 1) fileUrl = "https://" + fileUrl.split("/https/").pop();
-						else if (url.split("/http/").length > 1) fileUrl = "http://" + fileUrl.split("/http/").pop();
+						else if (fileUrl.split("/http/").length > 1) fileUrl = "http://" + fileUrl.split("/http/").pop();
 					}
-					const file = fileUrl && (new URL(fileUrl).pathname || "").toLowerCase();
+					const file = this.parseImageUrl(fileUrl)?.pathname.toLowerCase();
 					const fileType = file && (file.split(".").pop() || "");
 					return fileUrl && fileType && !addedUrls.includes(srcUrl) && addedUrls.push(srcUrl) && {file: fileUrl, src: srcUrl, original: originalUrl, isGuildSpecific: /^https:\/\/cdn\.discordapp\.com\/guilds\/\d+\/users\/\d+/.test(srcUrl), fileType, alternativeName: escape((n.alternativeName || "").replace(/:/g, ""))};
 				}).filter(n => n);
 			}
 			
 			isValid (url, type) {
-				if (!url) return false;
-				if (url && url.indexOf("data:") == 0 && url.indexOf("base64") > -1) {
+				const parsed = this.parseImageUrl(url);
+				if (!parsed) return false;
+				url = parsed.href;
+				if (url.indexOf("data:") == 0 && url.indexOf("base64") > -1) {
 					const fileType = (url.split("/")[1] || "").split(";")[0];
 					return !type && fileTypes[fileType] || type && type != "searchable" && fileTypes[fileType] && fileTypes[fileType][type];
 				}
 				else {
-					const file = url && (new URL(url).pathname || "").split("%3A")[0].toLowerCase();
+					const file = url && parsed.pathname.split("%3A")[0].toLowerCase();
 					return file && (!type && (url.indexOf("discord.com/streams/guild:") > -1 || url.indexOf("discordapp.com/streams/guild:") > -1 || url.indexOf("discordapp.net/streams/guild:") > -1 || url.startsWith("https://images-ext-1.discordapp.net/") || url.startsWith("https://images-ext-2.discordapp.net/") || Object.keys(fileTypes).some(t => file.endsWith(`/${t}`) || file.endsWith(`.${t}`))) || ((type == "copyable" || type == "searchable") && (url.indexOf("discord.com/streams/guild:") > -1 || url.indexOf("discordapp.com/streams/guild:") > -1 || url.indexOf("discordapp.net/streams/guild:") > -1)) || type && Object.keys(fileTypes).filter(t => fileTypes[t][type]).some(t => file.endsWith(`/${t}`) || file.endsWith(`.${t}`)));
 				}
 			}
