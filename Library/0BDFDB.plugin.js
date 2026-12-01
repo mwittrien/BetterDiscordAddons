@@ -4553,20 +4553,13 @@ module.exports = (_ => {
 					oldV = oldV.toString().replace(/["'`]/g, "").split(/,|\./g).map(n => parseInt(n)).filter(n => (n || n == 0) && !isNaN(n));
 					let length = Math.max(newV.length, oldV.length);
 					if (!length) return false;
-					if (newV.length > oldV.length) {
-						let tempArray = new Array(newV.length - oldV.length);
-						for (let i = 0; i < tempArray.length; i++) tempArray[i] = 0;
-						oldV = tempArray.concat(oldV);
+					// Use the same scale for both versions, including multi-digit components.
+					const radix = Math.max(10, 1 + Math.max(...newV, ...oldV));
+					let difference = 0;
+					for (let i = length - 1; i >= 0; i--) {
+						difference = (newV[i] || 0) - (oldV[i] || 0) + difference / radix;
 					}
-					else if (newV.length < oldV.length) {
-						let tempArray = new Array(oldV.length - newV.length);
-						for (let i = 0; i < tempArray.length; i++) tempArray[i] = 0;
-						newV = tempArray.concat(newV);
-					}
-					let oldValue = 0, newValue = 0;
-					for (let i in oldV.reverse()) oldValue += (oldV[i] * (10 ** i));
-					for (let i in newV.reverse()) newValue += (newV[i] * (10 ** i));
-					return (newValue - oldValue) / (10 ** (length-1));
+					return difference;
 				};
 				
 				BDFDB.DiscordUtils = {};

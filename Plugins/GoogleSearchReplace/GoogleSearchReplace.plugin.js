@@ -105,6 +105,7 @@ module.exports = (_ => {
 			getSettingsPanel (collapseStates = {}) {
 				let ownEngines = BDFDB.DataUtils.load(this, "ownEngines");
 				
+				const nameError = (name, current) => !name ? "Enter a Name" : name !== current && (name in ownEngines || name in this.defaults.engines) ? "Engine already exists" : null;
 				let settingsPanel;
 				return settingsPanel = BDFDB.PluginUtils.createSettingsPanel(this, {
 					collapseStates: collapseStates,
@@ -124,6 +125,7 @@ module.exports = (_ => {
 						}));
 						
 						let values = {engineName: "", engineUrl: ""};
+						const canAdd = () => !!values.engineUrl && !nameError(values.engineName);
 						settingsItems.push(BDFDB.ReactUtils.createElement(BDFDB.LibraryComponents.CollapseContainer, {
 							title: "Add your own Search Engine",
 							collapseStates: collapseStates,
@@ -134,19 +136,18 @@ module.exports = (_ => {
 									children: BDFDB.ReactUtils.createElement(BDFDB.LibraryComponents.TextInput, {
 										value: values.engineName,
 										placeholder: values.engineName,
-										errorMessage: !values.engineName && "Enter a Name" || (ownEngines[values.engineName] || this.defaults.engines[values.engineName]) && "Engine already exists",
+										errorMessage: nameError(values.engineName),
 										onChange: (value, instance) => {
 											values.engineName = value.trim();
-											if (!values.engineName) instance.props.errorMessage = "Enter a Name";
-											else if (ownEngines[values.engineName] || this.defaults.engines[values.engineName]) instance.props.errorMessage = "Engine already exists";
-											else delete instance.props.errorMessage;
-											values.addButton.setState({disabled: !Object.keys(values).every(valueName => values[valueName])});
+											instance.props.errorMessage = nameError(values.engineName);
+											values.addButton?.setState({disabled: !canAdd()});
 										},
 										inputChildren: BDFDB.ReactUtils.createElement(BDFDB.LibraryComponents.Button, {
-											disabled: !Object.keys(values).every(valueName => values[valueName]),
+											disabled: !canAdd(),
 											children: BDFDB.LanguageUtils.LanguageStrings.ADD,
 											ref: instance => {if (instance) values.addButton = instance;},
 											onClick: _ => {
+												if (!canAdd()) return;
 												ownEngines[values.engineName] = {url: values.engineUrl, enabled: true};
 												BDFDB.DataUtils.save(ownEngines, this, "ownEngines");
 												BDFDB.PluginUtils.refreshSettingsPanel(this, settingsPanel, collapseStates);
@@ -165,7 +166,7 @@ module.exports = (_ => {
 											values.engineUrl = value.trim();
 											if (!values.engineUrl) instance.props.errorMessage = "Enter an URL";
 											else delete instance.props.errorMessage;
-											values.addButton.setState({disabled: !Object.keys(values).every(valueName => values[valueName])});
+											values.addButton?.setState({disabled: !canAdd()});
 										}
 									})
 								})
@@ -184,7 +185,18 @@ module.exports = (_ => {
 											placeholder: engine[0],
 											size: BDFDB.LibraryComponents.TextInput.Sizes.MINI,
 											maxLength: 100000000000000000000,
-											onChange: value => {
+											onChange: (value, instance) => {
+												instance.props.errorMessage = nameError(value.trim(), engine[0]);
+											},
+											onBlur: (_, instance) => {
+												const value = instance.props.value.trim();
+												if (nameError(value, engine[0]) || value === engine[0]) {
+													instance.props.value = engine[0];
+													delete instance.props.errorMessage;
+													BDFDB.ReactUtils.forceUpdate(instance);
+													return;
+												}
+												instance.props.value = value;
 												ownEngines[value] = ownEngines[engine[0]];
 												delete ownEngines[engine[0]];
 												engine[0] = value;
