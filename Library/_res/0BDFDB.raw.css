@@ -24,6 +24,9 @@ img:not([src]), img[src=""], img[src="null"] {
 	position: fixed;
 	z-index: 1001;
 }
+[REPLACE_CLASS_itemlayercontainerzindexdisabled] {
+	z-index: unset !important;
+}
 
 [REPLACE_CLASS_userpopoutmenuitemicon] {
 	align-self: center;
