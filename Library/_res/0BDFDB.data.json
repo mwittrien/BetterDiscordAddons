@@ -391,7 +391,7 @@
 		"FlowerStar": {"strings": ["style:", "flowerStarClassName", "allowFullSizedIcon"]},
 		"FocusRingScope": {"strings": ["FocusRing", "ringTarget was not"]},
 		"FormDivider": {"strings": ["let{className:", "gap:", ",style:", "marginTop:", "marginBottom:"]},
-		"FormText": {"strings": ["modeDefault", "text-sm/normal", ".DEFAULT"], "exported": false, "value": "exports", "map": {
+		"FormText": {"strings": ["\"modeDefault\"", "body-sm/normal", ".DEFAULT"], "exported": false, "value": "exports", "map": {
 			"Text": [".DEFAULT", "className"],
 			"Types": ["\"DESCRIPTION\"", "\"DEFAULT\""]
 		}},
