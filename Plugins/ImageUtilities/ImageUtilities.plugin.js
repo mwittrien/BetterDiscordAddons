@@ -2,7 +2,7 @@
  * @name ImageUtilities
  * @author DevilBro
  * @authorId 278543574059057154
- * @version 5.7.1
+ * @version 5.7.2
  * @description Adds several Utilities for Images/Videos (Gallery, Download, Reverse Search, Zoom, Copy, etc.)
  * @invite Jx3TjNS
  * @donate https://www.paypal.me/MircoWittrien
@@ -642,20 +642,15 @@ module.exports = (_ => {
 
 			onMessageContextMenu (e) {
 				if (!e.instance.props.message || !e.instance.props.channel || !e.instance.props.target) return;
-				let target = e.instance.props.target.tagName == "A" && BDFDB.DOMUtils.containsClass(e.instance.props.target, BDFDB.disCN.imageoriginallink) && e.instance.props.target.parentElement.querySelector("img") || (BDFDB.DOMUtils.getParent(BDFDB.dotCN.messageattachment, e.instance.props.target) || e.instance.props.target).querySelector("img, video") || e.instance.props.target;
-				// the new media player renders attachments without the legacy wrappers, so resolve the media element by its url
-				if (target.tagName != "IMG" && target.tagName != "VIDEO") {
-					const media = target.querySelector && target.querySelector("video, img");
-					if (media && this.isDiscordMediaUrl(media.src)) target = media;
-				}
-				if (target.tagName == "A" && e.instance.props.message.embeds && e.instance.props.message.embeds[0] && (e.instance.props.message.embeds[0].type == "image" || e.instance.props.message.embeds[0].type == "video" || e.instance.props.message.embeds[0].type == "gifv")) this.injectItem(e, [target.href], {isNative: true});
+				const target = e.instance.props.target.tagName == "A" && BDFDB.DOMUtils.containsClass(e.instance.props.target, BDFDB.disCN.imageoriginallink) && e.instance.props.target.parentElement.querySelector("img") || (BDFDB.DOMUtils.getParent(BDFDB.dotCN.messageattachment, e.instance.props.target) || e.instance.props.target).querySelector("img, video") || e.instance.props.target;
+				if (target.tagName == "A" && e.instance.props.message.embeds && e.instance.props.message.embeds[0] && ["image", "video", "gifv"].some(n => e.instance.props.message.embeds[0].type == n)) this.injectItem(e, [target.href], {isNative: true});
 				else if (target.tagName == "IMG" && target.complete && target.naturalHeight) {
 					if (BDFDB.DOMUtils.getParent(BDFDB.dotCN.imagewrapper, target) || BDFDB.DOMUtils.containsClass(target, BDFDB.disCN.imagesticker)) this.injectItem(e, [{file: target.src, original: this.getTargetLink(e.instance.props.target) || this.getTargetLink(target)}], {isNative: true});
 					else if (BDFDB.DOMUtils.containsClass(target, BDFDB.disCN.embedauthoricon) && this.settings.places.userAvatars) this.injectItem(e, [target.src], {isNative: true});
 					else if (BDFDB.DOMUtils.containsClass(target, BDFDB.disCN.emojiold, "emote", false) && this.settings.places.emojis) this.injectItem(e, [{file: target.src, alternativeName: target.getAttribute("data-name")}], {isNative: true});
 				}
 				else if (target.tagName == "VIDEO") {
-					if (BDFDB.DOMUtils.containsClass(target, BDFDB.disCN.embedvideo) || BDFDB.DOMUtils.getParent(BDFDB.dotCN.attachmentvideo, target) || this.isDiscordMediaUrl(target.src)) this.injectItem(e, [{file: target.src, original: this.getTargetLink(e.instance.props.target) || this.getTargetLink(target)}], {isNative: true});
+					if (BDFDB.DOMUtils.containsClass(target, BDFDB.disCN.embedvideo) || BDFDB.DOMUtils.getParent(BDFDB.dotCN.attachmentvideo, target) || BDFDB.DOMUtils.getParent(BDFDB.dotCN.videocontainer, target)) this.injectItem(e, [{file: target.src || target.firstElementChild && target.firstElementChild.src, original: this.getTargetLink(e.instance.props.target) || this.getTargetLink(target)}], {isNative: true});
 				}
 				else {
 					const reaction = BDFDB.DOMUtils.getParent(BDFDB.dotCN.messagereaction, target);
@@ -664,10 +659,6 @@ module.exports = (_ => {
 						if (emoji) this.injectItem(e, [{file: emoji.src, alternativeName: emoji.getAttribute("data-name")}], {isNative: true});
 					}
 				}
-			}
-			
-			isDiscordMediaUrl (url) {
-				return typeof url == "string" && (url.includes("cdn.discordapp.com/") || url.includes("media.discordapp.net/"));
 			}
 
 			getTargetLink (target) {
@@ -825,44 +816,51 @@ module.exports = (_ => {
 								})
 							},
 							action: _ => {
-								const imageThrowaway = document.createElement(isVideo ? "video" : "img");
-								imageThrowaway.addEventListener(isVideo ? "loadedmetadata" : "load", function() {
-									_this.cacheClickedImage(target);
-									let open = _ => BDFDB.LibraryModules.ModalUtils.openModal(modalData => {
-										return BDFDB.ReactUtils.createElement("div", {
-											className: _this.settings.viewerSettings.details && BDFDB.disCN._imageutilitiesdetailsadded,
-											children: BDFDB.ReactUtils.createElement("div", {
-												className: BDFDB.disCNS.modalcarouselmodal + BDFDB.disCNS.imagemodal + BDFDB.disCNS.modal + BDFDB.disCN._imageutilitiesviewer,
-												children: BDFDB.ReactUtils.createElement(BDFDB.LibraryComponents.ImageModal, {
-													location: "LazyImageZoomable",
-													onClose: _ => modalData.onClose(),
-													transitionState: 0,
-													items: [isVideo ? {
-														src: imageThrowaway.src,
-														poster: _this.getPosterUrl(imageThrowaway.src),
-														width: this.videoWidth,
-														naturalWidth: this.videoWidth,
-														height: this.videoHeight,
-														naturalHeight: this.videoHeight
-													} : {
-														animated: false,
-														height: this.height,
-														original: imageThrowaway.src,
-														srcIsAnimated: false,
-														trigger: "CLICK",
-														type: "IMAGE",
-														url: imageThrowaway.src,
-														width: this.width,
-														zoomThumbnailPlaceholder: imageThrowaway.src
-													}]
+								if (isVideo) {
+									let fullscreenButton = (BDFDB.DOMUtils.getParent(BDFDB.dotCN.videocontainer, target) || target).querySelector("[aria-keyshortcuts='f']");
+									if (!fullscreenButton) target.click();
+									BDFDB.TimeUtils.interval((interval, count) => {
+										fullscreenButton = (BDFDB.DOMUtils.getParent(BDFDB.dotCN.videocontainer, target) || target).querySelector("[aria-keyshortcuts='f']");
+										if (fullscreenButton) fullscreenButton.click();
+										if (fullscreenButton || count > 10) {
+											BDFDB.TimeUtils.clear(interval);
+											fullscreenButton.click();
+										}
+									}, 100);
+								}
+								else {
+									const imageThrowaway = document.createElement("img");
+									imageThrowaway.addEventListener("load", function() {
+										_this.cacheClickedImage(target);
+										let open = _ => BDFDB.LibraryModules.ModalUtils.openModal(modalData => {
+											return BDFDB.ReactUtils.createElement("div", {
+												className: _this.settings.viewerSettings.details && BDFDB.disCN._imageutilitiesdetailsadded,
+												children: BDFDB.ReactUtils.createElement("div", {
+													className: BDFDB.disCNS.modalcarouselmodal + BDFDB.disCNS.imagemodal + BDFDB.disCNS.modal + BDFDB.disCN._imageutilitiesviewer,
+													children: BDFDB.ReactUtils.createElement(BDFDB.LibraryComponents.ImageModal, {
+														location: "LazyImageZoomable",
+														onClose: _ => modalData.onClose(),
+														transitionState: 0,
+														items: [{
+															animated: false,
+															height: this.height,
+															original: imageThrowaway.src,
+															srcIsAnimated: false,
+															trigger: "CLICK",
+															type: "IMAGE",
+															url: imageThrowaway.src,
+															width: this.width,
+															zoomThumbnailPlaceholder: imageThrowaway.src
+														}]
+													})
 												})
-											})
-										}, true);
+											}, true);
+										});
+										if (BDFDB.LibraryComponents.ImageModal != "div") open();
+										else BDFDB.ModuleUtils.lazyLoadModuleImports(BDFDB.LibraryComponents.ImageModalOuter).then(_ => open());	
 									});
-									if (BDFDB.LibraryComponents.ImageModal != "div") open();
-									else BDFDB.ModuleUtils.lazyLoadModuleImports(BDFDB.LibraryComponents.ImageModalOuter).then(_ => open());	
-								});
-								imageThrowaway.src = urlData.src || urlData.file;
+									imageThrowaway.src = urlData.src || urlData.file;
+								}
 							}
 						}),
 						BDFDB.ContextMenuUtils.createItem(BDFDB.LibraryComponents.MenuItems.MenuItem, {
