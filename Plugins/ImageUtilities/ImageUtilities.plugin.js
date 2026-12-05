@@ -693,6 +693,12 @@ module.exports = (_ => {
 					children: BDFDB.ContextMenuUtils.createItem(BDFDB.LibraryComponents.MenuItems.MenuItem, {
 						label: config.label || (this.isValid(validUrls[0].file, "video") ? this.labels.context_videoactions : this.labels.context_imageactions),
 						id: BDFDB.ContextMenuUtils.createItemId(this.name, config.id, "main-subitem"),
+						leadingAccessory: {
+							type: "icon",
+							icon: _ => BDFDB.ReactUtils.createElement(BDFDB.LibraryComponents.MenuItems.MenuIcon, {
+								icon: BDFDB.LibraryComponents.SvgIcon.Names.IMAGE
+							})
+						},
 						children: subMenu
 					})
 				}));
