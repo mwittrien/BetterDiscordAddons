@@ -294,7 +294,7 @@ module.exports = (_ => {
 					htmlString.push(this.isWordNotInDictionary(word) ? `<span class="${BDFDB.disCN._spellcheckerror}" style="color: transparent !important; text-shadow: none !important;">${BDFDB.StringUtils.htmlEscape(word)}</span>` : BDFDB.StringUtils.htmlEscape(word));
 					if (execReturn) htmlString.push(BDFDB.StringUtils.htmlEscape(execReturn[0]));
 				});
-				return htmlString.join("");
+				return htmlString.join("").replace(/\n /g, "\n");
 			}
 
 			replaceWord (editor, toBeReplaced, replacement) {
