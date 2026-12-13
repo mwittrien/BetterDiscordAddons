@@ -888,13 +888,8 @@ body:has(#app-mount)::after {
 
 /* ----		5.3.		DMCHANNELS					---- */
 
-.interactive_zln_tS:focus-within,							/* dmchannel/page			inner								*/
-.interactive_zln_tS:hover {
-	background-color: rgba(var(--transparencycolor_v), .2);
-}
 .interactive_zln_tS:active,
 .interactiveSelected_zln_tS {
-	background-color: rgb(var(--accentcolor_v));
 	color: var(--text-strong);
 	text-shadow: 1px 1px var(--textshadow_v);
 }
@@ -6404,12 +6399,15 @@ body:has(#app-mount)::after {
 	background-color: rgb(var(--textdarkest_v));
 }
 
+#app-mount .button_F7qvhY.secondary_F7qvhY:hover,
 #app-mount .lookFilled_9OQtot.colorPrimary_9OQtot:hover {
 	background-color: rgba(var(--transparencycolor_v), .4);
 }
+#app-mount .button_F7qvhY.secondary_F7qvhY:active,
 #app-mount .lookFilled_9OQtot.colorPrimary_9OQtot:active {
 	background-color: rgba(var(--transparencycolor_v), .6);
 }
+#app-mount .button_F7qvhY.secondary_F7qvhY,
 #app-mount .lookFilled_9OQtot.colorPrimary_9OQtot,
 #app-mount .lookFilled_9OQtot.colorPrimary_9OQtot:disabled {
 	background-color: rgba(var(--transparencycolor_v), .2);
@@ -6497,14 +6495,16 @@ input.input_b-mzk1:hover:not(:focus) {
 #app-mount .inputDefault_cZux1n::placeholder {
 	color: rgba(var(--textbrightest_v), .3);
 }
-
-.container__3f21e {									/* checkboxswitch											*/
+.container__3f21e,									/* checkboxswitch											*/
+.switchIndicator_9AraPt {								/* checkboxswitch											*/
 	background-color: rgba(var(--transparencycolor_v), .3) !important;
 }
-.container__3f21e rect[fill] {
+.container__3f21e rect[fill],
+.switchIndicator_9AraPt rect[fill] {
 	fill: var(--text-strong) !important;
 }
-.container__3f21e path[fill] {
+.container__3f21e path[fill],
+.switchIndicator_9AraPt path[fill] {
 	fill: rgb(var(--transparencycolor_v)) !important;
 }
 
