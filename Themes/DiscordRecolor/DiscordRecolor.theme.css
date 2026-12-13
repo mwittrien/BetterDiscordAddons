@@ -11,7 +11,6 @@
  * @source https://github.com/mwittrien/BetterDiscordAddons/tree/master/Themes/DiscordRecolor/
  * @updateUrl https://mwittrien.github.io/BetterDiscordAddons/Themes/DiscordRecolor/DiscordRecolor.theme.css
  *
- * @var checkbox			settingsicons_s			"User Settings Icons"					1
  * @var text				font_s				"General Font"						"gg sans", "Noto Sans"
  * @var text				accentcolor_s			"Blurple Color: [default] = 88, 101, 242"		88, 101, 242
  * @var text				accentcolor2_s			"Boost Pink Color: [default] = 255, 115, 250"		255, 115, 250
@@ -42,7 +41,6 @@
 /* All colors are in RGB format (red, green, blue) use: https://www.google.com/search?q=colorpicker	*/
 
 :root {
-	--settingsicons:		1;				/*	Use Settings Icons in User Settings: 1 = yes, 0 = no							*/
 	--font:				"gg sans", "Noto Sans";		/*	General Font												*/
 	
 	--accentcolor: 			88,101,242;			/*	Blurple			-	default:	88,101,242		-	hex:	#5865f2		*/

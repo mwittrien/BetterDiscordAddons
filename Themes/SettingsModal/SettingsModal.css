@@ -54,7 +54,6 @@
 	overflow: hidden !important;
 	contain: unset !important;
 	z-index: 1000 !important;
-	--settingsiconsadditionalsize: var(--use-settingsicons, 0) * (var(--settingsicons-size, 0px) + var(--settingsicons-gap, 0px));
 }
 #app-mount .BA__layerContainer ~ .BA__layerContainer > .layer_Fd0FEH {
 	position: unset !important;
