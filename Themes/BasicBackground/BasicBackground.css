@@ -5265,15 +5265,15 @@ body:has(#app-mount)::after {
 
 /* ----		14.5.		SEARCHPOPOUT					---- */
 
-#app-mount .container__55c99 {								/* popout				wrapper								*/
+#app-mount .container_cbVzxY {								/* popout				wrapper								*/
 	background-color: transparent;
 	box-shadow: 0 2px 10px 0 rgba(var(--transparencycolor_v), .3);
 	border: none;
 	overflow: hidden;
 	position: relative;
 }
-.container__55c99::before,
-.container__55c99::after {
+.container_cbVzxY::before,
+.container_cbVzxY::after {
 	content: "";
 	position: absolute;
 	top: 0;
@@ -5285,19 +5285,19 @@ body:has(#app-mount)::after {
 	pointer-events: none;
 	z-index: -1;
 }
-.container__55c99::before {
+.container_cbVzxY::before {
 	background: var(--popout_v) var(--popoutposition_v)/var(--popoutsize_v);
 	background-attachment: fixed;
 }
-.container__55c99::after {
+.container_cbVzxY::after {
 	background-color: rgba(var(--transparencycolor_v), calc(var(--transparencyalpha_v) + 0.25));
 	backdrop-filter: blur(var(--popoutblur_v));
 }
-#app-mount .queryContainer__55c99 {
+#app-mount .querycontainer_cbVzxY {
 	border-bottom-color: var(--border-subtle);
 	color: var(--text-subtle);
 }
-#app-mount .queryContainer__55c99 strong {
+#app-mount .querycontainer_cbVzxY strong {
 	color: var(--text-strong);
 }
 #app-mount .focused__55c99 {
