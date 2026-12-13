@@ -129,6 +129,10 @@
 	--channels-default: rgb(var(--textdark_v));
 	--channel-icon: rgb(var(--textdark_v));
 	
+	--interactive-background-active: rgb(var(--accentcolor_v));
+	--interactive-background-selected: rgb(var(--accentcolor_v));
+	--interactive-background-hover: rgba(var(--accentcolor_v), .6);
+	
 	--interactive-text-active: rgb(var(--textbrightest_v));
 	--interactive-text-hover: rgb(var(--textbrighter_v));
 	--interactive-text-default: rgb(var(--textbright_v));
