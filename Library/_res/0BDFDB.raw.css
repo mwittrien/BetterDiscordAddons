@@ -48,6 +48,11 @@ img:not([src]), img[src=""], img[src="null"] {
 	to {opacity: 0.1;}
 }
 
+[REPLACE_CLASS_listrowwrapper] {
+	display: flex;
+	align-items: center;
+}
+
 [REPLACE_CLASS_settingspanellistwrapper] {
 	margin-bottom: 8px;
 }
