@@ -2422,6 +2422,36 @@ body:has(#app-mount)::after {
 #app-mount .peopleListItem_y75PxA .actionButton_5GqXgh:hover svg{
 	filter: drop-shadow(1px 1px var(--textshadow_v));
 }
+#app-mount .outer_ERB-Vv,								/* playing				card								*/
+#app-mount .wrapper_o3hXTo {								/* playing				card								*/
+	background-color: rgba(var(--transparencycolor_v), .2);
+	border: unset;
+}
+#app-mount .outer_ERB-Vv.interactive_ERB-Vv,
+#app-mount .outer_ERB-Vv.interactive_ERB-Vv:hover,
+#app-mount .outer_ERB-Vv.interactive_ERB-Vv,
+#app-mount .outer_ERB-Vv.interactive_ERB-Vv:hover {
+	background-color: rgba(var(--transparencycolor_v), .4);
+}
+#app-mount .inset_ERB-Vv {								/* playing				card inner							*/
+	background-color: rgba(var(--transparencycolor_v), .2);
+}
+#app-mount .body_o3hXTo.inset_ERB-Vv {
+	background-color: transparent;
+}
+.emptyCard_-7KzVR {									/* playing				empty card							*/
+	background-color: rgba(var(--transparencycolor_v), .2);
+}
+#app-mount .partyMemberOverflow_xNY7wt {
+	background: rgba(var(--transparencycolor_v), .5);
+}
+#app-mount .partyMemberBackground_b2e343,
+#app-mount .partyMemberUnknown_xNY7wt {
+	background-color: rgba(var(--transparencycolor_v), .5);
+}
+#app-mount .partyMemberUnknownIcon_xNY7wt {
+	color: var(--channels-default);
+}
 #app-mount .popout_c6d10c {								/* playing				popout								*/
 	background-color: transparent;
 	box-shadow: 0 0 0 1px rgba(var(--transparencycolor_v), .3), 0 8px 16px 0 rgba(var(--transparencycolor_v), .3);
