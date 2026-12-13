@@ -446,6 +446,7 @@ body,											/* body													*/
 }
 #app-mount .tabBar_lg7KTV {								/* channel tabbar											*/
 	background-color: transparent;
+	margin-left: calc(var(--custom-guild-sidebar-width) - 53px);
 }
 #app-mount .wrapper_5dqHTG {								/* guilds				container							*/
 	background-color: rgba(var(--transparencycolor_v), calc(var(--guildchanneltransparency_v) * 2));
@@ -7814,6 +7815,9 @@ html:only-child > head + body div.bar_3zSH5d > div.title_3zSH5d::after {
 	transform: unset !important;
 	animation: unset !important;
 	transition: opacity 1s ease !important;
+}
+html:only-child > head + body div.bar_3zSH5d:has(.search_nS9Yqn) > div.title_3zSH5d::after {
+	left: 120px !important;
 }
 html.platform-osx:only-child > head + body div.bar_3zSH5d > div.title_3zSH5d::after {
 	left: calc(60px + (100/var(--custom-zoom, 100)*(var(--custom-guild-list-width) + var(--space-md)))) !important;
