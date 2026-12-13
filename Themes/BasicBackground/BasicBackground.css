@@ -6399,11 +6399,11 @@ body:has(#app-mount)::after {
 
 #app-mount .button_F7qvhY.secondary_F7qvhY:hover,
 #app-mount .lookFilled_9OQtot.colorPrimary_9OQtot:hover {
-	background-color: rgba(var(--transparencycolor_v), .4);
+	background-color: rgba(var(--accentcolor_v), .4);
 }
 #app-mount .button_F7qvhY.secondary_F7qvhY:active,
 #app-mount .lookFilled_9OQtot.colorPrimary_9OQtot:active {
-	background-color: rgba(var(--transparencycolor_v), .6);
+	background-color: rgba(var(--accentcolor_v), .6);
 }
 #app-mount .button_F7qvhY.secondary_F7qvhY,
 #app-mount .lookFilled_9OQtot.colorPrimary_9OQtot,
