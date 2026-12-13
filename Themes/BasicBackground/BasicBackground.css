@@ -330,6 +330,7 @@ html {
 		25.	APPPICKER
 		26.	ACTIVITYENTRYPOPOUT
 		27.	DM-BACKGROUNDPICKER
+		28.	CHANNELTABSADD
 	15.	GENERAL
 		1.	TEXT
 		2.	BUTTONS
@@ -442,6 +443,9 @@ body,											/* body													*/
 
 #app-mount .bar_3zSH5d {								/* appbar												*/
 	background-color: rgba(var(--transparencycolor_v), calc(0.1 + var(--guildchanneltransparency_v) * 2));
+}
+#app-mount .tabBar_lg7KTV {								/* channel tabbar											*/
+	background-color: transparent;
 }
 #app-mount .wrapper_5dqHTG {								/* guilds				container							*/
 	background-color: rgba(var(--transparencycolor_v), calc(var(--guildchanneltransparency_v) * 2));
@@ -6261,6 +6265,38 @@ body:has(#app-mount)::after {
 #app-mount .container_f86e69 {								/* popout												*/
 	background-image: linear-gradient(rgba(var(--transparencycolor_v), calc(var(--transparencyalpha_v) + 0.25)), rgba(var(--transparencycolor_v), calc(var(--transparencyalpha_v) + 0.25)));
 	background-color: rgb(var(--accentcolor_v));
+}
+
+/* ----		14.28.		CHANNELTABSADD					---- */
+
+#app-mount .popout_XEgn-F {								/* popout												*/
+	background-color: transparent;
+	border: none;
+	border-radius: 5px;
+	box-shadow: 0 0 0 1px rgba(var(--transparencycolor_v), .3), 0 2px 10px 0 rgba(var(--transparencycolor_v), .3);
+	position: relative;
+}
+.popout_XEgn-F::before,
+.popout_XEgn-F::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	right: 0;
+	left: 0;
+	width: unset;
+	height: unset;
+	border-radius: 5px;
+	pointer-events: none;
+	z-index: -1;
+}
+.popout_XEgn-F::before {
+	background: var(--popout_v) var(--popoutposition_v)/var(--popoutsize_v);
+	background-attachment: fixed;
+}
+.popout_XEgn-F::after {
+	background-color: rgba(var(--transparencycolor_v), calc(var(--transparencyalpha_v) + 0.25));
+	backdrop-filter: blur(var(--popoutblur_v));
 }
 
 
