@@ -5293,11 +5293,11 @@ body:has(#app-mount)::after {
 	background-color: rgba(var(--transparencycolor_v), calc(var(--transparencyalpha_v) + 0.25));
 	backdrop-filter: blur(var(--popoutblur_v));
 }
-#app-mount .querycontainer_cbVzxY {
+#app-mount .queryContainer_cbVzxY {
 	border-bottom-color: var(--border-subtle);
 	color: var(--text-subtle);
 }
-#app-mount .querycontainer_cbVzxY strong {
+#app-mount .queryContainer_cbVzxY strong {
 	color: var(--text-strong);
 }
 #app-mount .focused__55c99 {
