@@ -384,7 +384,7 @@ module.exports = (_ => {
 				switch (userType) {
 					case userTypes.OWNER: return BDFDB.LanguageUtils.LanguageStrings.SERVER_OWNER;
 					case userTypes.GROUP_OWNER: return BDFDB.LanguageUtils.LanguageStrings.GROUP_OWNER;
-					case userTypes.FORUM_CREATOR: return BDFDB.LanguageUtils.LanguageStrings.ORIGINAL_POSTER;
+					case userTypes.FORUM_CREATOR: return BDFDB.LanguageUtils.LanguageStrings.OP;
 					case userTypes.THREAD_CREATOR: return this.labels.creator.replace("{{var0}}", BDFDB.LanguageUtils.LanguageStrings.THREAD);
 					case userTypes.ADMIN: return BDFDB.LanguageUtils.LanguageStrings.ADMINISTRATOR;
 					case userTypes.MANAGEMENT: return this.labels.management;
