@@ -291,8 +291,8 @@ module.exports = (_ => {
 				string.replace(/([0-9\ \@\>\<\|\,\;\.\:\-\_\=\#\+\*\~\[\]\(\)\{\}\\\/\&\^\t\r\n])/g, "$1" + splitter).split(splitter).forEach(word => {
 					let execReturn = /[0-9\ \@\>\<\|\,\;\.\:\-\_\=\#\+\*\~\[\]\(\)\{\}\\\/\&\^\t\r\n]$/g.exec(word);
 					if (execReturn) word = word.slice(0, execReturn[0].length * -1);
-					htmlString.push(`<span class="${this.isWordNotInDictionary(word) ? BDFDB.disCN._spellcheckerror : ""}" style="color: transparent !important; text-shadow: none !important;">${BDFDB.StringUtils.htmlEscape(word)}</span>`);
-					if (execReturn) htmlString.push(`<span>${execReturn[0]}</span>`);
+					htmlString.push(this.isWordNotInDictionary(word) ? `<span class="${BDFDB.disCN._spellcheckerror}" style="color: transparent !important; text-shadow: none !important;">${BDFDB.StringUtils.htmlEscape(word)}</span>` : BDFDB.StringUtils.htmlEscape(word));
+					if (execReturn) htmlString.push(BDFDB.StringUtils.htmlEscape(execReturn[0]));
 				});
 				return htmlString.join("").replace(/\n /g, "\n");
 			}
