@@ -1,4 +1,3 @@
-@import url(https://mwittrien.github.io/BetterDiscordAddons/Themes/_res/SettingsIcons.css);
 @import url(https://mwittrien.github.io/BetterDiscordAddons/Themes/BlurpleRecolor/BlurpleRecolor.css);
 
 :root {
@@ -13,7 +12,6 @@
 	--memberlisttransparency:		0.0;
 	--accentcolor:				190, 78, 180;
 	
-	--settingsicons:			1;
 	--font:					"gg sans", "Noto Sans";
 	--textshadow:				transparent;
 	
@@ -51,7 +49,6 @@
 	
 	--font_v:				var(--font_s, var(--font));
 	--textshadow_v:				var(--textshadow_s, var(--textshadow));
-	--settingsicons_v:			var(--settingsicons_s, var(--settingsicons));
 	
 	--background_v:				var(--background_s, var(--background));
 	--backgroundposition_v:			var(--backgroundposition_s, var(--backgroundposition));
