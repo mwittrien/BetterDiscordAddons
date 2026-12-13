@@ -163,7 +163,7 @@
 	--background-accent: rgba(var(--transparencycolor_v), .1);
 	--background-code: rgba(var(--transparencycolor_v), .4);
 	
-	--background-mod-muted: rgba(var(--transparencycolor_v), .3);
+	--background-mod-muted: rgba(var(--transparencycolor_v), .1);
 	--background-mod-faint: rgba(var(--transparencycolor_v), .3);
 	--background-mod-subtle: rgba(var(--transparencycolor_v), .4);
 	--background-mod-normal: rgba(var(--transparencycolor_v), .46);
