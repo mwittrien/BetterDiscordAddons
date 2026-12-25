@@ -714,6 +714,7 @@ module.exports = (_ => {
 						}
 						if (BDFDB.ObjectUtils.isEmpty(PluginStores.modulePatches[patchType])) delete PluginStores.modulePatches[patchType];
 					}
+					Internal.patchedElementTypes = new WeakMap();
 				}, "Failed to clean up Plugin!", plugin)();
 			};
 			BDFDB.PluginUtils.checkUpdate = function (pluginName, url) {
@@ -2327,6 +2328,7 @@ module.exports = (_ => {
 				Internal.addModulePatches = function (plugin) {
 					plugin = plugin == BDFDB && Internal || plugin;
 					if (!plugin || !plugin.modulePatches) return;
+					Internal.patchedElementTypes = new WeakMap();
 					let patchPriority = !isNaN(plugin.patchPriority) ? plugin.patchPriority : 5;
 					patchPriority = patchPriority < 1 ? (plugin == Internal ? 0 : 1) : (patchPriority > 9 ? (plugin == Internal ? 10 : 9) : Math.round(patchPriority));
 					let searchEntries = [], lazyEntries = [];
@@ -8622,19 +8624,28 @@ module.exports = (_ => {
 					after: e => {
 						if (!e.methodArguments[0] || typeof e.methodArguments[0] != "function" || (e.methodArguments[0].prototype && typeof e.methodArguments[0].prototype.render == "function") || !PluginStores.modulePatches.after) return;
 						else for (const type in PluginStores.modulePatches.after) if (Internal.isCorrectModule(e.methodArguments[0], type, true) && !Internal.isCorrectModuleButDontPatch(type)) {
-							for (let plugin of PluginStores.modulePatches.after[type].flat(10)) BDFDB.PatchUtils.patch(plugin, e.returnValue, "type", {after: e2 => Internal.initiatePatch(plugin, type, {
-								arguments: e2.methodArguments,
-								instance: e2.instance,
-								returnvalue: e2.returnValue,
-								component: e.methodArguments[0],
-								name: type,
-								methodname: "type",
-								patchtypes: ["after"]
-							})}, {name: type, noCache: true});
+							const component = e.methodArguments[0];
+							let patchedType = Internal.patchedElementTypes.get(component);
+							if (!patchedType) {
+								const holder = {type: component};
+								for (let plugin of PluginStores.modulePatches.after[type].flat(10)) BDFDB.PatchUtils.patch(plugin, holder, "type", {after: e2 => Internal.initiatePatch(plugin, type, {
+									arguments: e2.methodArguments,
+									instance: e2.instance,
+									returnvalue: e2.returnValue,
+									component: component,
+									name: type,
+									methodname: "type",
+									patchtypes: ["after"]
+								})}, {name: type, noCache: true});
+								patchedType = holder.type;
+								Internal.patchedElementTypes.set(component, patchedType);
+							}
+							e.returnValue.type = patchedType;
 							break;
 						}
 					}
 				};
+				Internal.patchedElementTypes = new WeakMap();
 				BDFDB.PatchUtils.patch(BDFDB, LibraryModules.React, "createElement", createElementPatches);
 				if (Internal.LibraryModules.InternalReactUtils) for (let key in Internal.LibraryModules.InternalReactUtils) if (typeof Internal.LibraryModules.InternalReactUtils[key] == "function" && Internal.LibraryModules.InternalReactUtils[key].toString().indexOf("return{$$typeof:") > -1) BDFDB.PatchUtils.patch(BDFDB, Internal.LibraryModules.InternalReactUtils, key, createElementPatches, {ignoreErrors: true});
 				
